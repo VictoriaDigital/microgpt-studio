@@ -1,0 +1,310 @@
+Expelliarmus
+Lumos
+Lumos Maxima
+Nox
+Accio
+Wingardium Leviosa
+Expecto Patronum
+Avada Kedavra
+Crucio
+Imperio
+Stupefy
+Protego
+Obliviate
+Sectumsempra
+Riddikulus
+Petrificus Totalus
+Alohomora
+Finite Incantatem
+Reparo
+Episkey
+Diffindo
+Reducto
+Confringo
+Bombarda
+Bombarda Maxima
+Sonorus
+Quietus
+Aparecium
+Aguamenti
+Incendio
+Glacius
+Impervius
+Engorgio
+Reducio
+Serpensortia
+Anapneo
+Salvio Hexia
+Priori Incantatem
+Morsmordre
+Levicorpus
+Liberacorpus
+Muffliato
+Langlock
+Piertotum Locomotor
+Locomotor Mortis
+Tarantallegra
+Rictusempra
+Furnunculus
+Densaugeo
+Oppugno
+Relashio
+Depulso
+Evanesco
+Ferula
+Orchideous
+Avis
+Vermillious
+Colloportus
+Deletrius
+Duro
+Flagrate
+Geminio
+Homenum Revelio
+Meteolojinx Recanto
+Protego Totalum
+Protego Horribilis
+Cave Inimicum
+Fianto Duri
+Repello Muggletum
+Fidelius
+Portus
+Arresto Momentum
+Descendo
+Ascendio
+Glisseo
+Mobiliarbus
+Mobilicorpus
+Waddiwasi
+Point Me
+Specialis Revelio
+Tergeo
+Scourgify
+Pack
+Hippogriff
+Basilisk
+Phoenix
+Thestral
+Centaur
+Acromantula
+Dementor
+Boggart
+Grindylow
+Merpeople
+Niffler
+Bowtruckle
+Erumpent
+Thunderbird
+Occamy
+Demiguise
+Graphorn
+Nundu
+Kneazle
+Diricawl
+Jobberknoll
+Fwooper
+Augurey
+Mooncalf
+Streeler
+Murtlap
+Flobberworm
+Horklump
+Gnome
+Pixie
+Imp
+Manticore
+Chimera
+Dragon
+Wyvern
+Unicorn
+Werewolf
+Vampire
+Inferius
+Ghoul
+Poltergeist
+Troll
+Blast-Ended Skrewt
+Pygmy Puff
+Kappa
+Lethifold
+Quintaped
+Re'em
+Snidget
+Dugbog
+Ashwinder
+Billywig
+Bundimun
+Chizpurfle
+Clabbert
+Crup
+Doxy
+Fairy
+Fire Crab
+Leprechaun
+Puffskein
+Ramora
+Salamander
+Amortentia
+Polyjuice
+Felix Felicis
+Veritaserum
+Wolfsbane
+Draught of Living Death
+Skele-Gro
+Pepperup Potion
+Elixir of Life
+Shrinking Solution
+Swelling Solution
+Aging Potion
+Beautification Potion
+Confusing Concoction
+Girding Potion
+Wit-Sharpening Potion
+Calming Draught
+Invigoration Draught
+Hiccoughing Solution
+Babbling Beverage
+Baruffio
+Forgetfulness Potion
+Dreamless Sleep
+Essence of Dittany
+Murtlap Essence
+Dumbledore
+Voldemort
+Bellatrix
+Hermione
+Severus Snape
+Alastor Moody
+Nymphadora Tonks
+Remus Lupin
+Sirius Black
+Minerva McGonagall
+Rubeus Hagrid
+Gilderoy Lockhart
+Dolores Umbridge
+Xenophilius Lovegood
+Neville Longbottom
+Draco Malfoy
+Lucius Malfoy
+Narcissa Malfoy
+Fenrir Greyback
+Bartemius Crouch
+Cornelius Fudge
+Kingsley Shacklebolt
+Mundungus Fletcher
+Bathilda Bagshot
+Godric Gryffindor
+Salazar Slytherin
+Rowena Ravenclaw
+Helga Hufflepuff
+Ignotus Peverell
+Cadmus Peverell
+Antioch Peverell
+Gellert Grindelwald
+Nagini
+Aragog
+Fawkes
+Hedwig
+Crookshanks
+Scabbers
+Buckbeak
+Norbert
+Fluffy
+Hogwarts
+Azkaban
+Hogsmeade
+Diagon Alley
+Knockturn Alley
+Godric's Hollow
+Grimmauld Place
+Beauxbatons
+Durmstrang
+Nurmengard
+Ilvermorny
+Ministry of Magic
+Gringotts
+Ollivanders
+Borgin and Burkes
+Honeydukes
+Zonkos
+Three Broomsticks
+Hog's Head
+Shrieking Shack
+Chamber of Secrets
+Room of Requirement
+Forbidden Forest
+Whomping Willow
+Black Lake
+Platform Nine
+Malfoy Manor
+Shell Cottage
+The Burrow
+Spinner's End
+Little Hangleton
+Mandrake
+Gillyweed
+Wolfsbane Plant
+Devil's Snare
+Venomous Tentacula
+Whomping Willow Plant
+Bubotuber
+Fanged Geranium
+Screechsnap
+Flutterby Bush
+Snargaluff
+Mimbulus Mimbletonia
+Puffapod
+Abyssinian Shrivelfig
+Chinese Chomping Cabbage
+Bouncing Bulb
+Leaping Toadstool
+Dirigible Plum
+Elder Wand
+Resurrection Stone
+Cloak of Invisibility
+Marauder's Map
+Philosopher's Stone
+Sorting Hat
+Mirror of Erised
+Pensieve
+Time-Turner
+Deluminator
+Vanishing Cabinet
+Horcrux
+Goblet of Fire
+Sword of Gryffindor
+Flying Carpet
+Remembrall
+Sneakoscope
+Foe-Glass
+Portkey
+Howler
+Quaffle
+Bludger
+Snitch
+Nimbus
+Firebolt
+Cleansweep
+Comet
+Quidditch
+Seeker
+Beater
+Chaser
+Keeper
+Wronski Feint
+Bertie Botts
+Chocolate Frog
+Droobles
+Fizzing Whizzbees
+Pumpkin Pasty
+Cauldron Cake
+Licorice Wand
+Ton-Tongue Toffee
+Canary Cream
+Puking Pastille
+Nosebleed Nougat
+Fainting Fancy
+Fever Fudge
+Extendable Ear
+Peruvian Darkness
+Decoy Detonator

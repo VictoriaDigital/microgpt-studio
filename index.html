@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>microGPT Studio</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg2: #12121f;
+      --bg3: #1a1a2e;
+      --text: #e2e8f0;
+      --text2: #94a3b8;
+      --accent: #818cf8;
+      --accent2: #6366f1;
+      --green: #34d399;
+      --red: #f87171;
+      --orange: #fb923c;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 0.75rem 1.5rem;
+      border-bottom: 1px solid var(--bg3);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-shrink: 0;
+    }
+
+    .header h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header .subtitle {
+      color: var(--text2);
+      font-size: 0.8rem;
+    }
+
+    .main {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 1px;
+      background: var(--bg3);
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    /* ─── Tabs ─── */
+    .view-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--bg3);
+      flex-shrink: 0;
+    }
+
+    .view-tab {
+      padding: 0.6rem 1.2rem;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text2);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+
+    .view-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .view-tab:hover { color: var(--text); }
+
+    .view-panel {
+      display: none;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .view-panel.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel {
+      background: var(--bg);
+      padding: 1rem;
+      overflow-y: auto;
+    }
+
+    .panel-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text2);
+      margin-bottom: 0.75rem;
+    }
+
+    /* ─── Training View: chart top, brain middle, samples bottom ─── */
+    #view-train {
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #view-train.active {
+      display: flex;
+    }
+
+    .chart-area {
+      padding: 0.75rem 1rem;
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+
+    .chart-area canvas {
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid var(--bg3);
+    }
+
+    #brain-container {
+      flex: 1;
+      position: relative;
+      min-height: 300px;
+      border-top: 1px solid var(--bg3);
+      border-bottom: 1px solid var(--bg3);
+    }
+
+    #brain-container canvas {
+      display: block;
+    }
+
+    .samples-area {
+      padding: 0.75rem 1rem;
+      flex-shrink: 0;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    #samples { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+    .sample {
+      background: var(--bg2); border: 1px solid var(--bg3);
+      padding: 0.3rem 0.6rem; border-radius: 16px; font-size: 0.8rem;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      color: var(--green); animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── How It Works View ─── */
+    #view-readme, #view-code {
+      overflow-y: auto;
+      padding: 2rem;
+    }
+    #view-readme.active, #view-code.active {
+      display: block;
+    }
+
+    .readme { max-width: 720px; margin: 0 auto; line-height: 1.7; }
+    .readme h2 {
+      font-size: 1.4rem; margin: 2rem 0 0.75rem;
+      background: linear-gradient(135deg, var(--accent), var(--green));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .readme h2:first-child { margin-top: 0; }
+    .readme h3 { font-size: 1.05rem; margin: 1.5rem 0 0.5rem; color: var(--accent); }
+    .readme p { color: var(--text2); margin-bottom: 0.75rem; font-size: 0.9rem; }
+    .readme strong { color: var(--text); }
+    .readme code {
+      background: var(--bg3); padding: 0.15rem 0.4rem; border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; color: var(--green);
+    }
+
+    /* ─── Code View (Prism overrides) ─── */
+    #view-code pre[class*="language-"] {
+      background: #0d1117;
+      border: 1px solid var(--bg3);
+      border-radius: 10px;
+      font-size: 0.8rem;
+      line-height: 1.7;
+      margin: 0;
+    }
+    #view-code code[class*="language-"] {
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 0.8rem;
+    }
+    #view-code .line-numbers .line-numbers-rows {
+      border-right-color: #1e2330;
+    }
+    #view-code .line-numbers-rows > span::before {
+      color: #3a3f4b;
+    }
+
+    .layer-card {
+      background: var(--bg2); border: 1px solid var(--bg3); border-radius: 10px;
+      padding: 1.2rem; margin-bottom: 1rem;
+    }
+    .layer-card .layer-header {
+      display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;
+    }
+    .layer-card .layer-icon {
+      width: 36px; height: 36px; border-radius: 8px; display: flex;
+      align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;
+    }
+    .layer-card .layer-name { font-weight: 700; font-size: 1rem; }
+    .layer-card .layer-dims {
+      font-size: 0.75rem; color: var(--text2);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .layer-card .layer-desc { color: var(--text2); font-size: 0.85rem; line-height: 1.6; }
+    .layer-card .layer-analogy {
+      margin-top: 0.5rem; padding: 0.5rem 0.75rem;
+      background: rgba(129, 140, 248, 0.08); border-radius: 6px;
+      font-size: 0.82rem; color: var(--accent); border-left: 3px solid var(--accent);
+    }
+
+    .flow-arrow {
+      text-align: center; font-size: 1.5rem; color: var(--bg3);
+      margin: 0.25rem 0;
+    }
+
+    /* ─── Status Bar ─── */
+    .status-bar {
+      padding: 0.5rem 1rem;
+      background: var(--bg2);
+      border-top: 1px solid var(--bg3);
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      flex-shrink: 0;
+    }
+
+    /* ─── Info Grid ─── */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .info-card {
+      background: var(--bg2);
+      border-radius: 6px;
+      padding: 0.5rem 0.6rem;
+      border: 1px solid var(--bg3);
+    }
+
+    .info-card .label {
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text2);
+    }
+
+    .info-card .value {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent);
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+    }
+
+    /* ─── Controls ─── */
+    .controls { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; }
+    .control-row { display: flex; gap: 0.5rem; align-items: center; }
+    .control-label { font-size: 0.7rem; color: var(--text2); min-width: 55px; }
+
+    input[type="number"] {
+      background: var(--bg2); border: 1px solid var(--bg3); color: var(--text);
+      padding: 0.4rem; border-radius: 6px; font-size: 0.8rem; width: 70px;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+    }
+
+    input[type="range"] { flex: 1; accent-color: var(--accent); }
+
+    select {
+      width: 100%; padding: 0.4rem; background: var(--bg2);
+      border: 1px solid var(--bg3); color: var(--text);
+      border-radius: 6px; font-size: 0.8rem;
+    }
+
+    .btn-row { display: flex; gap: 0.5rem; }
+
+    button {
+      padding: 0.5rem 1rem; border-radius: 6px; border: none;
+      font-weight: 600; font-size: 0.8rem; cursor: pointer; transition: all 0.15s;
+    }
+
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: var(--accent2); color: white; flex: 1; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent); transform: translateY(-1px); }
+    .btn-secondary { background: var(--bg3); color: var(--text2); }
+    .btn-secondary:hover:not(:disabled) { background: #2a2a4e; color: var(--text); }
+    .btn-danger { background: rgba(248, 113, 113, 0.15); color: var(--red); }
+    .btn-danger:hover:not(:disabled) { background: rgba(248, 113, 113, 0.25); }
+
+    /* ─── Engine Tabs ─── */
+    .engine-tabs {
+      display: flex; gap: 2px; margin-bottom: 1rem;
+      background: var(--bg3); border-radius: 6px; padding: 2px;
+    }
+
+    .engine-tab {
+      flex: 1; padding: 0.4rem; text-align: center; font-size: 0.7rem;
+      border-radius: 4px; cursor: pointer; color: var(--text2); transition: all 0.15s;
+    }
+
+    .engine-tab.active { background: var(--accent2); color: white; }
+    .engine-tab.disabled { opacity: 0.3; cursor: not-allowed; }
+    .engine-tab.available { opacity: 1; cursor: pointer; }
+
+    /* ─── Benchmark ─── */
+    .benchmark-bar {
+      display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;
+    }
+
+    .benchmark-label { font-size: 0.65rem; color: var(--text2); width: 55px; }
+
+    .benchmark-track {
+      flex: 1; height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden;
+    }
+
+    .benchmark-fill {
+      height: 100%; border-radius: 3px; transition: width 0.5s ease;
+    }
+
+    .benchmark-value {
+      font-size: 0.65rem; color: var(--text2); width: 55px; text-align: right;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 768px) {
+      .main { grid-template-columns: 1fr; }
+      #view-readme { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🧠 microGPT Studio</h1>
+    <span class="subtitle">Train a GPT in your browser — JS · WASM · WebGPU</span>
+  </div>
+
+  <div class="main">
+    <!-- Left Column -->
+    <div class="left-col">
+      <div class="view-tabs">
+        <div class="view-tab active" data-view="train">🏋️ Training</div>
+        <div class="view-tab" data-view="readme">📖 How It Works</div>
+        <div class="view-tab" data-view="code">💻 The Code</div>
+        <div class="view-tab" data-view="about">👤 About</div>
+      </div>
+
+      <!-- Training View: loss → brain → samples (all-in-one) -->
+      <div class="view-panel active" id="view-train">
+        <div class="chart-area">
+          <div class="panel-title">Loss Curve</div>
+          <canvas id="loss-chart"></canvas>
+        </div>
+        <div id="brain-container"></div>
+        <div class="samples-area">
+          <div class="panel-title">Generated Samples</div>
+          <div id="samples">
+            <span class="sample" style="color: var(--text2)">Train to see generated names...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- About -->
+      <div class="view-panel" id="view-about">
+        <div class="readme" style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100%; padding-top: 3rem;">
+          <img src="https://digitalmishaps.com/demos/chrome-aiv2/imgs/avatar.png" alt="Victor Sanchez Belmar"
+            style="width: 120px; height: 120px; border-radius: 50%; border: 3px solid var(--bg3); margin-bottom: 1.5rem;">
+          <h2 style="margin: 0 0 0.25rem; font-size: 1.4rem;">Víctor Sanchez Belmar</h2>
+          <p style="color: var(--accent); font-weight: 600; font-size: 0.9rem; margin-bottom: 1.5rem;">Google Developer Expert in Web Technologies</p>
+          <div style="max-width: 560px; text-align: center;">
+            <p style="color: var(--text2); font-size: 0.9rem; margin-bottom: 0.75rem; line-height: 1.7;">
+              Víctor is a developer, lecturer and entrepreneur. Co-founded and run several startups including
+              <strong style="color: var(--text);">mashmeio</strong> that provided video collaboration applications to universities and
+              companies all over the world with users in 71 countries.
+            </p>
+            <p style="color: var(--text2); font-size: 0.9rem; margin-bottom: 1.5rem; line-height: 1.7;">
+              His obsession is HTML5, AI, videogames and client-side applications. For the last couple of years,
+              Víctor has been organizing tech events and conferences for kids and adults at places like
+              <strong style="color: var(--text);">HTML5 vs Android</strong>, <strong style="color: var(--text);">Hack4Good Spain</strong>,
+              <strong style="color: var(--text);">HTML5Party</strong> or <strong style="color: var(--text);">JuntosDesdeCasa</strong>
+              – in order to extend computer science and STEM.
+            </p>
+          </div>
+          <div style="max-width: 560px; text-align: center; margin-bottom: 1.5rem;">
+            <p style="color: var(--text2); font-size: 0.85rem; line-height: 1.7; margin: 0; padding: 0.75rem 1rem; background: var(--bg2); border: 1px solid var(--bg3); border-radius: 8px;">
+              microGPT Studio is inspired by
+              <a href="https://gist.github.com/karpathy/8627fe009c40f57531cb18360106ce95" target="_blank" style="color: var(--accent);">Andrej Karpathy's microGPT</a>
+              — a 243-line pure Python GPT trainer with zero dependencies.
+              <a href="https://x.com/karpathy/status/2021694437152157847" target="_blank" style="color: var(--accent);">See the original tweet →</a>
+            </p>
+          </div>
+          <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; justify-content: center;">
+            <a href="https://x.com/victorsanchez" target="_blank" style="color: var(--text2); font-size: 0.85rem; text-decoration: none; padding: 0.5rem 1rem; background: var(--bg2); border: 1px solid var(--bg3); border-radius: 8px;">🐦 Twitter</a>
+            <a href="https://digitalmishaps.com" target="_blank" style="color: var(--text2); font-size: 0.85rem; text-decoration: none; padding: 0.5rem 1rem; background: var(--bg2); border: 1px solid var(--bg3); border-radius: 8px;">🌐 Digital Mishaps</a>
+            <a href="https://developers.google.com/profile/u/victorsb" target="_blank" style="color: var(--text2); font-size: 0.85rem; text-decoration: none; padding: 0.5rem 1rem; background: var(--bg2); border: 1px solid var(--bg3); border-radius: 8px;">⭐ GDE Profile</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- The Code -->
+      <div class="view-panel" id="view-code">
+        <div class="readme" style="max-width: 820px;">
+          <h2>The Full Engine — ~300 Lines of JavaScript</h2>
+          <p>
+            This is the complete GPT implementation running in your browser. Every operation is tracked
+            for automatic differentiation — the same backpropagation algorithm that trains billion-parameter models.
+            Read top to bottom, and you'll understand how a language model works.
+          </p>
+          <pre class="line-numbers" id="code-pre" data-start="1"><code class="language-javascript" id="code-display"></code></pre>
+        </div>
+      </div>
+
+      <!-- How It Works (educational README) -->
+      <div class="view-panel" id="view-readme">
+        <div class="readme">
+          <div class="layer-card" style="border-color: var(--accent); margin-bottom: 2rem;">
+            <p style="color: var(--text2); font-size: 0.9rem; line-height: 1.7; margin: 0;">
+              Built by <strong style="color: var(--text);">Víctor Sanchez Belmar</strong>
+              (<a href="https://developers.google.com/profile/u/victorsb" target="_blank" style="color: var(--accent);">Google Developer Expert in Web Technologies</a>),
+              inspired by <strong style="color: var(--text);">Andrej Karpathy's</strong>
+              <a href="https://gist.github.com/karpathy/8627fe009c40f57531cb18360106ce95" target="_blank" style="color: var(--accent);">microGPT</a>
+              — a beautiful 243-line pure Python GPT trainer that captures the full algorithmic content of training
+              and inference with zero dependencies.
+              <a href="https://x.com/karpathy/status/2021694437152157847" target="_blank" style="color: var(--accent);">See his original tweet →</a>
+            </p>
+          </div>
+
+          <h2>What is microGPT?</h2>
+          <p>
+            microGPT is a <strong>tiny GPT</strong> (Generative Pre-trained Transformer) that learns to generate text
+            one character at a time. It has only <strong>~5,120 parameters</strong> — compared to GPT-4's ~1.8 <em>trillion</em>.
+            Same architecture, miniature scale. Perfect for understanding how language models actually work.
+          </p>
+          <p>
+            The model reads a window of <code>16</code> characters, then predicts the next one.
+            After thousands of training steps, it learns patterns — like fantasy names tend to start with
+            capital letters, use consonant clusters, and end with vowels.
+          </p>
+
+          <h2>The Architecture: Layer by Layer</h2>
+          <p>Every GPT — from this tiny one to ChatGPT — uses the same fundamental building blocks. Here's what each layer does:</p>
+
+          <div class="layer-card">
+            <div class="layer-header">
+              <div class="layer-icon" style="background: rgba(129, 140, 248, 0.2); color: #818cf8;">📝</div>
+              <div>
+                <div class="layer-name">Token Embedding</div>
+                <div class="layer-dims">vocab_size × n_embd → 56 × 16</div>
+              </div>
+            </div>
+            <div class="layer-desc">
+              Converts each character into a <strong>16-dimensional vector</strong>. The letter "A" becomes
+              something like <code>[0.3, -0.1, 0.7, ...]</code>. These numbers are learned during training —
+              similar characters end up with similar vectors.
+            </div>
+            <div class="layer-analogy">
+              💡 Think of it as giving each letter a "personality" — a set of traits the model learns to associate with it.
+            </div>
+          </div>
+
+          <div class="flow-arrow">↓</div>
+
+          <div class="layer-card">
+            <div class="layer-header">
+              <div class="layer-icon" style="background: rgba(129, 140, 248, 0.2); color: #818cf8;">📍</div>
+              <div>
+                <div class="layer-name">Positional Embedding</div>
+                <div class="layer-dims">block_size × n_embd → 16 × 16</div>
+              </div>
+            </div>
+            <div class="layer-desc">
+              Adds <strong>position information</strong> to each token. Without this, the model would see
+              "cat" and "tac" as identical — just a bag of letters. Position embeddings tell the model
+              <em>where</em> each character sits in the sequence.
+            </div>
+            <div class="layer-analogy">
+              💡 Like numbering seats in a theater — the same person (letter) in seat 1 vs seat 16 means different things.
+            </div>
+          </div>
+
+          <div class="flow-arrow">↓</div>
+
+          <div class="layer-card">
+            <div class="layer-header">
+              <div class="layer-icon" style="background: rgba(156, 163, 175, 0.2); color: #9ca3af;">⚖️</div>
+              <div>
+                <div class="layer-name">RMSNorm</div>
+                <div class="layer-dims">n_embd → 16</div>
+              </div>
+            </div>
+            <div class="layer-desc">
+              <strong>Root Mean Square Normalization.</strong> Stabilizes the numbers flowing through the network
+              by scaling them to a consistent magnitude. Without normalization, values can explode or vanish
+              as they pass through layers — making training impossible.
+            </div>
+            <div class="layer-analogy">
+              💡 Like adjusting the volume on a microphone — keeps the signal at a usable level regardless of how loud the speaker is.
+            </div>
+          </div>
+
+          <div class="flow-arrow">↓</div>
+
+          <div class="layer-card">
+            <div class="layer-header">
+              <div class="layer-icon" style="background: rgba(245, 158, 11, 0.2); color: #f59e0b;">🔍</div>
+              <div>
+                <div class="layer-name">Multi-Head Self-Attention</div>
+                <div class="layer-dims">Q, K, V: n_embd × n_embd → 16 × 16 | 4 heads × 4 dim each</div>
+              </div>
+            </div>
+            <div class="layer-desc">
+              The <strong>core innovation</strong> of the Transformer. Each position looks at all previous positions
+              and decides which ones are relevant. It computes three things for each token:
+            </div>
+            <div style="margin: 0.5rem 0;">
+              <p><strong>Query (Q)</strong> — "What am I looking for?"</p>
+              <p><strong>Key (K)</strong> — "What do I contain?"</p>
+              <p><strong>Value (V)</strong> — "What information do I provide?"</p>
+            </div>
+            <div class="layer-desc">
+              Attention = <code>softmax(Q·Kᵀ / √d) · V</code>. The 4 heads let the model attend to
+              different things simultaneously — one head might track vowel patterns, another consonant clusters.
+              A <strong>causal mask</strong> prevents peeking at future characters.
+            </div>
+            <div class="layer-analogy">
+              💡 Like reading a sentence where each word asks "which earlier words should I pay attention to?"
+              The word "she" attends strongly to the most recent female name.
+            </div>
+          </div>
+
+          <div class="flow-arrow">↓</div>
+
+          <div class="layer-card">
+            <div class="layer-header">
+              <div class="layer-icon" style="background: rgba(52, 211, 153, 0.2); color: #34d399;">🧮</div>
+              <div>
+                <div class="layer-name">MLP (Feed-Forward Network)</div>
+                <div class="layer-dims">n_embd → 4×n_embd → n_embd → 16 → 64 → 16</div>
+              </div>
+            </div>
+            <div class="layer-desc">
+              A two-layer neural network applied to each position independently. First <strong>expands</strong>
+              the 16-dim representation to 64 dimensions (4× wider), applies a <strong>ReLU</strong> activation
+              (zeroes out negatives), then <strong>compresses</strong> back to 16. This is where the model
+              stores and retrieves "knowledge" — learned patterns about what characters follow what.
+            </div>
+            <div class="layer-analogy">
+              💡 Attention gathers information; the MLP processes it. Like first collecting ingredients (attention),
+              then cooking the dish (MLP).
+            </div>
+          </div>
+
+          <div class="flow-arrow">↓</div>
+
+          <div class="layer-card">
+            <div class="layer-header">
+              <div class="layer-icon" style="background: rgba(248, 113, 113, 0.2); color: #f87171;">🎯</div>
+              <div>
+                <div class="layer-name">Output Projection</div>
+                <div class="layer-dims">n_embd × vocab_size → 16 × 56</div>
+              </div>
+            </div>
+            <div class="layer-desc">
+              Converts the final 16-dim hidden state into a <strong>probability distribution</strong>
+              over all 56 characters. The model's prediction: "Given everything I've seen so far,
+              here's how likely each character is to come next." Training adjusts all weights so the
+              correct character gets the highest probability — that's what the <strong>loss curve</strong> measures.
+            </div>
+            <div class="layer-analogy">
+              💡 Like a weather forecast — instead of "it will rain," it says "80% rain, 15% cloudy, 5% sun."
+              The temperature slider controls how "confident" vs "creative" the predictions are.
+            </div>
+          </div>
+
+          <h2>Training: How It Learns</h2>
+          <p>
+            Each training step: (1) grab a random 16-character window from the dataset,
+            (2) run it through all layers (forward pass), (3) measure how wrong the predictions were (cross-entropy loss),
+            (4) compute gradients via <strong>backpropagation</strong> (how much each weight contributed to the error),
+            (5) nudge all 5,120 weights slightly in the right direction using the <strong>Adam optimizer</strong>.
+          </p>
+          <p>
+            Watch the loss curve drop — that's the model getting better at predicting characters.
+            Around loss <code>2.0</code> it starts producing recognizable patterns. Below <code>1.5</code>,
+            the generated names look surprisingly real.
+          </p>
+
+          <h2>The Three Engines</h2>
+
+          <h3>🟠 JavaScript (Baseline)</h3>
+          <p>
+            Pure JS autograd engine — every operation tracked for automatic differentiation.
+            No external libraries. Runs everywhere but single-threaded.
+          </p>
+
+          <h3>🟣 Rust/WASM</h3>
+          <p>
+            Same autograd algorithm rewritten in Rust, compiled to WebAssembly.
+            Tape-based reverse-mode autodiff with zero-cost abstractions.
+            Typically <strong>2-5× faster</strong> than JS for the same operations.
+          </p>
+
+          <h3>🟢 WebGPU</h3>
+          <p>
+            GPU-accelerated matrix operations using compute shaders written in WGSL.
+            Massively parallel — thousands of multiply-adds execute simultaneously.
+            Shines on large batch sizes; overhead may dominate at this tiny model scale.
+          </p>
+
+          <h2>Try It</h2>
+          <p>
+            Switch to the <strong>Training</strong> tab, pick a dataset, and hit <strong>Train</strong>.
+            Watch the loss drop, the brain light up, and fantasy names emerge from pure math. ✨
+          </p>
+
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Controls -->
+    <div class="panel">
+      <div class="panel-title">Engine</div>
+      <div class="engine-tabs">
+        <div class="engine-tab active" data-engine="js">JS</div>
+        <div class="engine-tab disabled" data-engine="wasm">WASM</div>
+        <div class="engine-tab disabled" data-engine="webgpu">WebGPU</div>
+      </div>
+
+      <div id="benchmark-section" style="margin-bottom: 1rem; display: none;">
+        <div class="panel-title">Benchmark (ms/step)</div>
+        <div id="benchmark-bars"></div>
+      </div>
+
+      <div class="panel-title">Model Info</div>
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="label">Engine</div>
+          <div class="value" id="engine-label">—</div>
+        </div>
+        <div class="info-card">
+          <div class="label">Params</div>
+          <div class="value" id="params-label">—</div>
+        </div>
+        <div class="info-card">
+          <div class="label">Documents</div>
+          <div class="value" id="docs-label">—</div>
+        </div>
+        <div class="info-card">
+          <div class="label">Speed</div>
+          <div class="value" id="speed-label">—</div>
+        </div>
+        <div class="info-card">
+          <div class="label">Step</div>
+          <div class="value" id="step-value">0</div>
+        </div>
+        <div class="info-card">
+          <div class="label">Loss</div>
+          <div class="value" id="loss-value">—</div>
+        </div>
+      </div>
+
+      <div class="panel-title">Dataset</div>
+      <div class="controls" style="margin-bottom: 0.75rem;">
+        <select id="dataset-select">
+          <option value="fantasy">⚔️ Fantasy (HP + D&D)</option>
+          <option value="harrypotter">🧙 Harry Potter</option>
+          <option value="pokemon">⚡ Pokémon (All Gens)</option>
+        </select>
+        <button id="load-btn" class="btn-secondary" style="width: 100%; margin-top: 0.25rem;">🔄 Load & Reset</button>
+      </div>
+
+      <div class="panel-title">Training</div>
+      <div class="controls">
+        <div class="control-row">
+          <span class="control-label">Steps</span>
+          <input type="number" id="steps-input" value="500" min="10" max="10000" step="100" />
+        </div>
+        <div class="control-row">
+          <span class="control-label">Temp</span>
+          <input type="range" id="temp-slider" min="0.1" max="1.5" step="0.05" value="0.5" />
+          <span id="temp-value" style="font-family: monospace; font-size: 0.8rem; min-width: 30px;">0.50</span>
+        </div>
+        <div class="btn-row">
+          <button id="train-btn" class="btn-primary" disabled>▶ Train</button>
+          <button id="stop-btn" class="btn-danger" disabled>⏹ Stop</button>
+        </div>
+        <button id="generate-btn" class="btn-secondary" disabled style="width: 100%;">✨ Generate</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="status-bar" id="status">Initializing...</div>
+
+  <script type="module" src="/src/main.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+  <script>
+    fetch('/annotated-code.js').then(r => r.text()).then(raw => {
+      const match = raw.match(/`([\s\S]*)`/);
+      if (!match) return;
+      const el = document.getElementById('code-display');
+      if (!el) return;
+      const code = match[1].trim();
+      el.textContent = code;
+      // Line-numbers plugin needs visible element, so re-highlight when tab is shown
+      Prism.highlightElement(el);
+      // Also re-run when Code tab is clicked (plugin needs visibility for line count)
+      document.querySelector('[data-view="code"]').addEventListener('click', () => {
+        requestAnimationFrame(() => {
+          const pre = document.getElementById('code-pre');
+          // Force line-numbers recalc
+          if (pre && !pre.querySelector('.line-numbers-rows')) {
+            Prism.highlightElement(el);
+          }
+          // Fix: if rows exist but count is wrong, rebuild
+          const rows = pre && pre.querySelector('.line-numbers-rows');
+          const lineCount = code.split('\n').length;
+          if (rows && rows.children.length !== lineCount) {
+            rows.innerHTML = '<span></span>'.repeat(lineCount);
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
